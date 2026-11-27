@@ -24,8 +24,9 @@ int main()
     void *src_addr;
     void *dst_addr;
 
+    int total_count = 10000;
     size_t page_size = sysconf(_SC_PAGESIZE);
-    size_t size = page_size * 2;
+    size_t size = page_size * total_count;
     printf("page_size = %zu\n",page_size);
     char test_pattern[] = {0x11,0x22,0x33,0x44};
     char test_pattern2[] = {0xaa,0xbb,0xcc,0xdd};
@@ -35,7 +36,7 @@ int main()
     memcpy(src_addr,test_pattern, sizeof(test_pattern)); 
     memcpy(src_addr+page_size,test_pattern2, sizeof(test_pattern2)); 
 
-    if(ioctl(fd, SET_MEM_COUNT, 2) == -1)
+    if(ioctl(fd, SET_MEM_COUNT, total_count) == -1)
     {
        perror("ioctl SET_MEM_COUNT failed\n");
     }
