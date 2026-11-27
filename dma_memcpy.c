@@ -68,14 +68,14 @@ static long dmamemcpy_ioctl(struct file *file,
 
     switch (cmd) {
     case SET_MEM_SRC_ADDR:
-       ret = pin_user_pages_fast(arg, 1, 0, src_pages);
+       ret = pin_user_pages_fast(arg, 2, 0, src_pages);
        sg_alloc_table_from_pages(&src_sgt, src_pages, 2, 0, 2*PAGE_SIZE, GFP_KERNEL);
 //       src_phys_addr = page_to_phys(src_page);
        printk("src phys_addr : 0x%llx\n", src_phys_addr); 
        break;
 
     case SET_MEM_DST_ADDR:
-       ret = pin_user_pages_fast(arg, 1, 0, dst_pages);
+       ret = pin_user_pages_fast(arg, 2, FOLL_WRITE, dst_pages);
        sg_alloc_table_from_pages(&dst_sgt, dst_pages, 2, 0, 2*PAGE_SIZE, GFP_KERNEL);
 //       dst_phys_addr = page_to_phys(dst_page);
        printk("memcpy by dma from 0x%llx to 0x%llx\n", src_phys_addr, dst_phys_addr);
@@ -123,7 +123,8 @@ static int my_dma_memcpy()
       len = min(len, remaining);
 
     //  desc = dmaengine_prep_dma_memcpy(dma_chan, dst_dma, src_dma, PAGE_SIZE, DMA_PREP_INTERRUPT | DMA_CTRL_ACK);
-      desc = dmaengine_prep_dma_memcpy(dma_chan, sg_dma_address(src_sg)+src_offset, sg_dma_address(dst_sg)+dst_offset, PAGE_SIZE, DMA_PREP_INTERRUPT | DMA_CTRL_ACK);
+      desc = dmaengine_prep_dma_memcpy(dma_chan, sg_dma_address(dst_sg)+dst_offset, sg_dma_address(src_sg)+src_offset, PAGE_SIZE, DMA_PREP_INTERRUPT | DMA_CTRL_ACK);
+printk("move data from 0x%llx to 0x%llx\n", sg_dma_address(src_sg)+src_offset, sg_dma_address(dst_sg)+dst_offset);
       if(len == remaining)
           desc->callback = my_dma_callback;
 //   desc->callback_parm = done;
