@@ -26,6 +26,7 @@ __used __section("__versions") = {
 	{ 0xa65c6def, "alt_cb_patch_nops" },
 	{ 0xee32bb29, "__dma_request_channel" },
 	{ 0xf0fdf6cb, "__stack_chk_fail" },
+	{ 0xb8342c83, "__kmalloc_noprof" },
 	{ 0xd6edebf2, "pin_user_pages_fast" },
 	{ 0xe8ee3455, "sg_alloc_table_from_pages_segment" },
 	{ 0xed714e6c, "dma_map_sgtable" },
@@ -35,4 +36,4 @@ __used __section("__versions") = {
 MODULE_INFO(depends, "");
 
 
-MODULE_INFO(srcversion, "ADAA4F6752267A5CD8A0A1F");
+MODULE_INFO(srcversion, "408C0DA89EA3A8A88A0C836");

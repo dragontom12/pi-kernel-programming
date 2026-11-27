@@ -18,7 +18,7 @@ struct sg_table dst_sgt;
 
 static struct dma_chan  *dma_chan;
 //static int my_dma_memcpy(struct page  *dst_page, struct page *src_page);
-static int my_dma_memcpy(void);
+static int my_dma_memcpy(int mem_count);
 static __poll_t dmamemcpy_poll(struct file *file, poll_table *wait);
 static DECLARE_WAIT_QUEUE_HEAD(dmamemcpy_wait);
 void my_dma_callback(void *param);
@@ -26,6 +26,7 @@ void my_dma_callback(void *param);
 
 #define SET_MEM_SRC_ADDR _IOR('m', 1, unsigned int)
 #define SET_MEM_DST_ADDR _IOR('m', 2, unsigned int)
+#define SET_MEM_COUNT    _IOR('m', 3, unsigned int)
 
 static int dmamemcpy_open(struct inode *inode, struct file *file)
 {
@@ -57,8 +58,9 @@ static long dmamemcpy_ioctl(struct file *file,
     struct mm_struct *mm = task->mm;
     static phys_addr_t src_phys_addr;
     static phys_addr_t dst_phys_addr;
-    static struct page *src_pages[2];
-    static struct page *dst_pages[2];
+    static struct page **src_pages;
+    static struct page **dst_pages;
+    static int mem_count=0;
     int ret;
     printk("arg : 0x%lx\n", arg);
     printk("task name : %s\n", task->comm); 
@@ -68,22 +70,27 @@ static long dmamemcpy_ioctl(struct file *file,
 
     switch (cmd) {
     case SET_MEM_SRC_ADDR:
-       ret = pin_user_pages_fast(arg, 2, 0, src_pages);
-       sg_alloc_table_from_pages(&src_sgt, src_pages, 2, 0, 2*PAGE_SIZE, GFP_KERNEL);
+       src_pages = kmalloc(mem_count * sizeof(struct page *), GFP_KERNEL);
+       ret = pin_user_pages_fast(arg, mem_count, 0, src_pages);
+       sg_alloc_table_from_pages(&src_sgt, src_pages, mem_count, 0, mem_count*PAGE_SIZE, GFP_KERNEL);
 //       src_phys_addr = page_to_phys(src_page);
        printk("src phys_addr : 0x%llx\n", src_phys_addr); 
        break;
 
     case SET_MEM_DST_ADDR:
-       ret = pin_user_pages_fast(arg, 2, FOLL_WRITE, dst_pages);
-       sg_alloc_table_from_pages(&dst_sgt, dst_pages, 2, 0, 2*PAGE_SIZE, GFP_KERNEL);
+       dst_pages = kmalloc(mem_count * sizeof(struct page *), GFP_KERNEL);
+       ret = pin_user_pages_fast(arg, mem_count, FOLL_WRITE, dst_pages);
+       sg_alloc_table_from_pages(&dst_sgt, dst_pages, mem_count, 0, mem_count*PAGE_SIZE, GFP_KERNEL);
 //       dst_phys_addr = page_to_phys(dst_page);
        printk("memcpy by dma from 0x%llx to 0x%llx\n", src_phys_addr, dst_phys_addr);
 //       my_dma_memcpy(dst_page, src_page);
-       my_dma_memcpy();
+       my_dma_memcpy(mem_count);
        break;
 
-
+    case SET_MEM_COUNT:
+       mem_count = arg;
+       printk("total memory count for copy : %d\n", mem_count);
+       break;
  
     }
     return 0;
@@ -96,7 +103,7 @@ void my_dma_callback(void *param)
 }
 
 //static int my_dma_memcpy(struct page  *dst_page, struct page *src_page)
-static int my_dma_memcpy()
+static int my_dma_memcpy(int mem_count)
 {
    struct device *dev;
    dma_addr_t src_dma;
@@ -114,7 +121,7 @@ static int my_dma_memcpy()
    struct scatterlist *dst_sg = dst_sgt.sgl;
    unsigned int src_offset = 0;
    unsigned int dst_offset = 0;
-   size_t remaining = 2 * PAGE_SIZE;
+   size_t remaining = mem_count * PAGE_SIZE;
    size_t len;
 
    while(remaining > 0)

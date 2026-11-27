@@ -10,6 +10,7 @@
 
 #define SET_MEM_SRC_ADDR _IOR('m', 1, unsigned int)
 #define SET_MEM_DST_ADDR _IOR('m', 2, unsigned int)
+#define SET_MEM_COUNT    _IOR('m', 3, unsigned int)
 
 int main()
 {
@@ -34,6 +35,11 @@ int main()
     memcpy(src_addr,test_pattern, sizeof(test_pattern)); 
     memcpy(src_addr+page_size,test_pattern2, sizeof(test_pattern2)); 
 
+    if(ioctl(fd, SET_MEM_COUNT, 2) == -1)
+    {
+       perror("ioctl SET_MEM_COUNT failed\n");
+    }
+
     if(ioctl(fd, SET_MEM_SRC_ADDR, src_addr) == -1)
     {
        perror("ioctl SET_MEM_SRC_ADDR failed\n");
@@ -42,6 +48,7 @@ int main()
     {
        perror("ioctl SET_MEM_DST_ADDR failed\n");
     }
+
 
     struct pollfd pfd = {
        .fd = fd,
