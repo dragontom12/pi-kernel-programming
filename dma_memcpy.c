@@ -33,7 +33,8 @@ static DECLARE_COMPLETION(dma_completion);
 void my_dma_callback(void *param);
 static int gmem_count=0;
 bool dma_request_pending=false;
-#define MAX_TOTAL_TEST_COUNT (10000)
+bool dma_done=false;
+#define MAX_TOTAL_TEST_COUNT (10)
 static int total_test_count = 0;
 #define SET_MEM_SRC_ADDR _IOR('m', 1, unsigned int)
 #define SET_MEM_DST_ADDR _IOR('m', 2, unsigned int)
@@ -55,7 +56,13 @@ static __poll_t dmamemcpy_poll(struct file *file, poll_table *wait)
 {
     /* Register the wait queue BEFORE checking readiness. */
     poll_wait(file, &dmamemcpy_wait, wait);
-    return POLLIN;
+    if(READ_ONCE(dma_done) == true)
+    {
+       printk("*************** In dmamemcpy_poll , return POLLIN\n");
+       return POLLIN;
+    }
+    else 
+       return 0;
 
 }
 
@@ -67,7 +74,7 @@ printk("******************* IN dma_thread_func, gmem_count=%d\n", gmem_count);
         wait_event_interruptible(dma_thread_wait, READ_ONCE(dma_request_pending) | kthread_should_stop());
 
         if(!READ_ONCE(dma_request_pending)) continue;
-        while(READ_ONCE(total_test_count) < MAX_TOTAL_TEST_COUNT)
+        while(READ_ONCE(total_test_count) <= MAX_TOTAL_TEST_COUNT)
         {
             reinit_completion(&dma_completion);
             WRITE_ONCE(total_test_count, total_test_count+1);
@@ -139,7 +146,8 @@ void my_dma_callback(void *param)
    complete(&dma_completion);
 
    if(READ_ONCE(total_test_count) > MAX_TOTAL_TEST_COUNT)
-   { 
+   {
+        WRITE_ONCE(dma_done, true); 
         wake_up_interruptible(&dmamemcpy_wait);
         WRITE_ONCE(total_test_count, 0);
    }
