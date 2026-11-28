@@ -181,10 +181,10 @@ static int my_dma_memcpy(int mem_count)
       len = min(len, remaining);
 
     //  desc = dmaengine_prep_dma_memcpy(dma_chan, dst_dma, src_dma, PAGE_SIZE, DMA_PREP_INTERRUPT | DMA_CTRL_ACK);
-      desc = dmaengine_prep_dma_memcpy(dma_chan, sg_dma_address(dst_sg)+dst_offset, sg_dma_address(src_sg)+src_offset, PAGE_SIZE, DMA_PREP_INTERRUPT | DMA_CTRL_ACK);
+      desc = dmaengine_prep_dma_memcpy(dma_chan, sg_dma_address(dst_sg)+dst_offset, sg_dma_address(src_sg)+src_offset, len, DMA_PREP_INTERRUPT | DMA_CTRL_ACK);
 if(dump_count++ < 2)
 {
-//   printk("move data from 0x%llx to 0x%llx\n", sg_dma_address(src_sg)+src_offset, sg_dma_address(dst_sg)+dst_offset);
+   printk("move data from 0x%llx to 0x%llx\n", sg_dma_address(src_sg)+src_offset, sg_dma_address(dst_sg)+dst_offset);
 }
       if(len == remaining)
           desc->callback = my_dma_callback;

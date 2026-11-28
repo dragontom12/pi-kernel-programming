@@ -1,4 +1,5 @@
-obj-m := dma_memcpy.o
+obj-m :=  mcp3008_adc.o
+#obj-m := dma_memcpy.o
 kernel-dir := ../linux-rpi-build-minimal/ 
 ARCH := arm64
 CROSS_COMPILE := aarch64-linux-gnu-
