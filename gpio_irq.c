@@ -158,6 +158,8 @@ static int gpio_handle_probe(struct platform_device *pdev)
     priv->irq = irq;
 
     INIT_WORK(&priv->gpio_work, gpio_work_handler);
+
+    platform_set_drvdata(pdev,priv);
  
     int ret = devm_request_irq(&pdev->dev, irq, gpio_irq_handler, IRQF_TRIGGER_RISING, "gpio_irq", priv);
     if(ret) return ret;
@@ -168,7 +170,11 @@ static int gpio_handle_probe(struct platform_device *pdev)
 static void gpio_handle_remove(struct platform_device *pdev)
 {
     printk("In gpio_handle_remove\n");
-    kthread_stop(gpio_task);
+
+    struct gpio_irq_priv *priv = platform_get_drvdata(pdev); 
+    devm_free_irq(&pdev->dev, priv->irq, priv);
+    cancel_work_sync(&priv->gpio_work);
+//    kthread_stop(gpio_task);
     return ;
 
 }
