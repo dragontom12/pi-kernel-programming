@@ -1,0 +1,1 @@
+savedcmd_dma_memcpy.ko := aarch64-linux-gnu-ld -r -EL  -maarch64elf -z noexecstack --no-warn-rwx-segments --build-id=sha1  -T /home/thomas/Workarea/linux-rpi-build-minimal/scripts/module.lds -o dma_memcpy.ko dma_memcpy.o dma_memcpy.mod.o .module-common.o

@@ -1,0 +1,1 @@
+savedcmd_mcp3008_adc.ko := aarch64-linux-gnu-ld -r -EL  -maarch64elf -z noexecstack --no-warn-rwx-segments --build-id=sha1  -T /home/thomas/Workarea/linux-rpi-build-minimal/scripts/module.lds -o mcp3008_adc.ko mcp3008_adc.o mcp3008_adc.mod.o .module-common.o
