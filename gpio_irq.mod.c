@@ -23,9 +23,12 @@ __used __section("__versions") = {
 	{ 0x5fdb55d3, "kthread_stop" },
 	{ 0x226ce04f, "gpiod_get_value_cansleep" },
 	{ 0x109e2307, "devm_gpiod_get" },
+	{ 0xe4d70205, "devm_kmalloc" },
 	{ 0xb9e44c2b, "gpiod_to_irq" },
 	{ 0x01d1bb3f, "devm_request_threaded_irq" },
 	{ 0x37d36492, "platform_driver_unregister" },
+	{ 0xb6c4379f, "system_percpu_wq" },
+	{ 0xc5b6f236, "queue_work_on" },
 	{ 0x6ae375c7, "module_layout" },
 };
 
@@ -34,4 +37,4 @@ MODULE_INFO(depends, "");
 MODULE_ALIAS("of:N*T*Ccustom,gpio-irq");
 MODULE_ALIAS("of:N*T*Ccustom,gpio-irqC*");
 
-MODULE_INFO(srcversion, "225B355F1459146C617AFB3");
+MODULE_INFO(srcversion, "E370ABAE8E7ACC8FCABBF58");

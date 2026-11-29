@@ -19,6 +19,7 @@
 #include <linux/platform_device.h>
 #include <linux/gpio/consumer.h>
 #include <linux/interrupt.h>
+#include <linux/workqueue.h>
 
 
 struct task_struct *gpio_task;
@@ -26,6 +27,11 @@ struct task_struct *gpio_task;
 static struct miscdevice gpio_handle_device;
 
 
+struct gpio_irq_priv {
+    struct gpio_desc *gpio_desc; 
+    struct work_struct gpio_work;
+    int irq;
+};
 
 static int gpio_handle_open(struct inode *inode, struct file *file)
 {
@@ -85,14 +91,33 @@ static int gpio_thread(void *data)
 
 static irqreturn_t gpio_irq_handler(int irq, void *dev_id)
 {
+
+   struct gpio_irq_priv *priv = (struct gpio_irq_priv *) (dev_id);
+   schedule_work(&priv->gpio_work);
+
+#if 0
    struct gpio_desc *gpio_desc = (struct gpio_desc *)(dev_id);
 
    int value = gpiod_get_value_cansleep(gpio_desc);
    printk("GPIO 17 : %u\n", value);
+#endif
    return IRQ_HANDLED;
 
 }
 
+static void gpio_work_handler(struct work_struct *work)
+{
+   struct gpio_irq_priv *priv;
+   priv = container_of(work, struct gpio_irq_priv, gpio_work);
+
+   struct gpio_desc *gpio_desc = priv->gpio_desc;
+
+   int value = gpiod_get_value_cansleep(gpio_desc);
+   printk("GPIO 17 : %u\n", value);
+
+   printk("In gpio button half work handler\n");
+
+}
 static int gpio_handle_probe(struct platform_device *pdev)
 {
 
@@ -118,10 +143,23 @@ static int gpio_handle_probe(struct platform_device *pdev)
     
 #endif
 
-    int irq = gpiod_to_irq(gpio_desc);
+    struct gpio_irq_priv *priv;
+
+    priv = devm_kzalloc(&pdev->dev, sizeof(struct gpio_irq_priv), GFP_KERNEL);
+    if(!priv) 
+       return -ENOMEM;
+
+    priv->gpio_desc = gpio_desc;
+
+
+    int irq = gpiod_to_irq(priv->gpio_desc);
     printk("gpio irq number : %d\n", irq);
-    
-    int ret = devm_request_irq(&pdev->dev, irq, gpio_irq_handler, IRQF_TRIGGER_RISING, "gpio_irq", gpio_desc);
+   
+    priv->irq = irq;
+
+    INIT_WORK(&priv->gpio_work, gpio_work_handler);
+ 
+    int ret = devm_request_irq(&pdev->dev, irq, gpio_irq_handler, IRQF_TRIGGER_RISING, "gpio_irq", priv);
     if(ret) return ret;
 
     return 0;
