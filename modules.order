@@ -1,1 +1,1 @@
-gpio_irq.o
+ecpri_rcv.o
