@@ -18,19 +18,23 @@ __section(".gnu.linkonce.this_module") = {
 
 static const struct modversion_info ____versions[]
 __used __section("__versions") = {
-	{ 0xfddaf525, "__spi_register_driver" },
+	{ 0xeba051ee, "__spi_register_driver" },
 	{ 0x92997ed8, "_printk" },
-	{ 0x1022dde5, "misc_deregister" },
-	{ 0x9a7eed3a, "misc_register" },
-	{ 0x4e9151e7, "kthread_create_on_node" },
-	{ 0x44fc6687, "wake_up_process" },
-	{ 0xb145c9f6, "kmalloc_caches" },
-	{ 0x9038be66, "__kmalloc_cache_noprof" },
+	{ 0x8628e7ea, "kthread_stop" },
+	{ 0x4c3d7103, "misc_deregister" },
+	{ 0x923a8dcb, "misc_register" },
+	{ 0x90b407c7, "kthread_create_on_node" },
+	{ 0x5b84010e, "wake_up_process" },
+	{ 0xb3f7646e, "kthread_should_stop" },
+	{ 0xcb2a52f1, "kmalloc_caches" },
+	{ 0x3bf09988, "__kmalloc_cache_noprof" },
 	{ 0xdcb764ad, "memset" },
-	{ 0xb212f728, "spi_sync" },
+	{ 0x35dbe3f9, "spi_sync" },
 	{ 0xf9a482f9, "msleep" },
-	{ 0xebbb3bda, "driver_unregister" },
-	{ 0x6ae375c7, "module_layout" },
+	{ 0xf0fdf6cb, "__stack_chk_fail" },
+	{ 0xe58d8b6b, "driver_unregister" },
+	{ 0x6cbbfc54, "__arch_copy_to_user" },
+	{ 0x57e3225c, "module_layout" },
 };
 
 MODULE_INFO(depends, "");
@@ -38,4 +42,4 @@ MODULE_INFO(depends, "");
 MODULE_ALIAS("of:N*T*Ccustom,mcp3008-adc");
 MODULE_ALIAS("of:N*T*Ccustom,mcp3008-adcC*");
 
-MODULE_INFO(srcversion, "2A80C7F0FE7C0B049BEE074");
+MODULE_INFO(srcversion, "91E0B75CC1FB5DD5752DF24");

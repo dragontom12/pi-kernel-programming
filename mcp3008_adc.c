@@ -19,10 +19,19 @@
 #include <linux/delay.h>
 
 
+#define MAX_ADC_SAMPLES  (8)
 
 struct spi_device *g_spi;
 
 struct task_struct *adc_task;
+
+int adc_buffer[MAX_ADC_SAMPLES];
+int b_head = 0;
+int b_tail = 0;
+int b_count = 0;
+
+
+static int mcp3008_adc_release(struct inode *inode, struct file *file);
 
 
 static int mcp3008_adc_open(struct inode *inode, struct file *file)
@@ -35,16 +44,23 @@ static ssize_t mcp3008_adc_read(struct file *file,
                                 size_t count,
                                 loff_t *ppos)
 {
-    return 0;
+    u16 sample;
+    if(b_count != 0)
+    {
+        sample = adc_buffer[b_tail];
+        copy_to_user(buf,&sample, sizeof(sample));
+        b_tail = (b_tail + 1) % MAX_ADC_SAMPLES;
+        b_count--;
+    }
+    else
+    {
+        printk("adc buffer is empty\n");
+        return 0;
+    }
+
+
+    return sizeof(sample);
 }
-
-static int mcp3008_adc_release(struct inode *inode, struct file *file)
-{
-
-    misc_deregister(&mcp3008_adc_device);
-    return 0;
-}
-
 
 static const struct file_operations mcp3008_adc_fops = {
     .owner = THIS_MODULE,
@@ -54,11 +70,18 @@ static const struct file_operations mcp3008_adc_fops = {
 };
 
 
+
 static struct miscdevice mcp3008_adc_device = {
     .minor = MISC_DYNAMIC_MINOR,
     .name  = "kernel_mcp3008_adc",
     .fops  = &mcp3008_adc_fops,
 };
+
+static int mcp3008_adc_release(struct inode *inode, struct file *file)
+{
+    return 0;
+}
+
 
 
 static int adc_thread(void *data)
@@ -92,7 +115,18 @@ static int adc_thread(void *data)
         printk("TX : 0x%02x,0x%02x,0x%02x\n", tx[0], tx[1], tx[2]);
         printk("RX : 0x%02x,0x%02x,0x%02x\n", rx[0], rx[1], rx[2]);
 
-        printk("ADC value : %d\n", ((rx[1]&0x3) << 8 ) + rx[2]);
+        if(b_count < MAX_ADC_SAMPLES)
+        {
+            adc_buffer[b_head] = ((rx[1]&0x3) << 8 ) + rx[2];
+            printk("ADC value : %d\n", adc_buffer[b_head]);
+            b_head = (b_head + 1) % MAX_ADC_SAMPLES;
+            b_count++;
+        }
+        else
+        {
+            printk("adc buffer is full\n");
+        }
+
 
         msleep(2000);
     }
@@ -122,7 +156,7 @@ static int mcp3008_adc_probe(struct spi_device *spi)
 static void mcp3008_adc_remove(struct spi_device *spi)
 {
     printk("In mcp3008_adc_remove\n");
-    kthread_stop();
+    kthread_stop(adc_task);
     misc_deregister(&mcp3008_adc_device);
     return ;
 

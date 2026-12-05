@@ -18,19 +18,20 @@ __section(".gnu.linkonce.this_module") = {
 
 static const struct modversion_info ____versions[]
 __used __section("__versions") = {
-	{ 0x6ccc3b3c, "__platform_driver_register" },
+	{ 0x72600410, "__platform_driver_register" },
 	{ 0x92997ed8, "_printk" },
-	{ 0x7b8b4ad5, "devm_free_irq" },
+	{ 0x73a1a456, "devm_free_irq" },
 	{ 0x03c12dfe, "cancel_work_sync" },
-	{ 0x226ce04f, "gpiod_get_value_cansleep" },
-	{ 0x109e2307, "devm_gpiod_get" },
-	{ 0xe4d70205, "devm_kmalloc" },
-	{ 0xb9e44c2b, "gpiod_to_irq" },
-	{ 0x01d1bb3f, "devm_request_threaded_irq" },
-	{ 0x37d36492, "platform_driver_unregister" },
+	{ 0xb43f9365, "ktime_get" },
+	{ 0xf4b2aff7, "gpiod_get_value_cansleep" },
+	{ 0x6c9df0a5, "devm_gpiod_get" },
+	{ 0x8c94ceb1, "devm_kmalloc" },
+	{ 0xe0998232, "gpiod_to_irq" },
+	{ 0xa47322af, "devm_request_threaded_irq" },
+	{ 0xacee945c, "platform_driver_unregister" },
 	{ 0xb6c4379f, "system_percpu_wq" },
 	{ 0xc5b6f236, "queue_work_on" },
-	{ 0x6ae375c7, "module_layout" },
+	{ 0x57e3225c, "module_layout" },
 };
 
 MODULE_INFO(depends, "");
@@ -38,4 +39,4 @@ MODULE_INFO(depends, "");
 MODULE_ALIAS("of:N*T*Ccustom,gpio-irq");
 MODULE_ALIAS("of:N*T*Ccustom,gpio-irqC*");
 
-MODULE_INFO(srcversion, "6D112540712E62574573C71");
+MODULE_INFO(srcversion, "9474E247B6017A83A043FB0");

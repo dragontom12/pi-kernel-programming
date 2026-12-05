@@ -24,6 +24,9 @@
 
 struct task_struct *gpio_task;
 
+static u64 t_irq;
+static u64 t_work;
+static u64 t_detect;
 static struct miscdevice gpio_handle_device;
 
 
@@ -92,6 +95,7 @@ static int gpio_thread(void *data)
 static irqreturn_t gpio_irq_handler(int irq, void *dev_id)
 {
 
+   t_irq = ktime_get_ns();
    struct gpio_irq_priv *priv = (struct gpio_irq_priv *) (dev_id);
    schedule_work(&priv->gpio_work);
 
@@ -108,12 +112,14 @@ static irqreturn_t gpio_irq_handler(int irq, void *dev_id)
 static void gpio_work_handler(struct work_struct *work)
 {
    struct gpio_irq_priv *priv;
+   t_work = ktime_get_ns();
    priv = container_of(work, struct gpio_irq_priv, gpio_work);
 
    struct gpio_desc *gpio_desc = priv->gpio_desc;
 
    int value = gpiod_get_value_cansleep(gpio_desc);
-   printk("GPIO 17 : %u\n", value);
+   t_detect = ktime_get_ns();
+   printk("GPIO 17 : %u, t_irq=%llu, t_work=%llu, t_detect=%llu, total duration=%llu \n", value, t_irq, t_work, t_detect, t_detect - t_irq);
 
    printk("In gpio button half work handler\n");
 
