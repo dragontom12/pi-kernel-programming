@@ -584,11 +584,14 @@ deps_mcp3008_adc.o := \
     $(wildcard include/config/DEBUG_MUTEXES) \
   /home/thomas/Workarea/linux-rpi/include/linux/osq_lock.h \
   /home/thomas/Workarea/linux-rpi/include/linux/spinlock_types.h \
+  /home/thomas/Workarea/linux-rpi/include/linux/rtmutex.h \
+    $(wildcard include/config/DEBUG_RT_MUTEXES) \
+  /home/thomas/Workarea/linux-rpi/include/linux/rbtree_types.h \
   /home/thomas/Workarea/linux-rpi/include/linux/rwlock_types.h \
+  /home/thomas/Workarea/linux-rpi/include/linux/rwbase_rt.h \
   /home/thomas/Workarea/linux-rpi/include/linux/plist_types.h \
   /home/thomas/Workarea/linux-rpi/include/linux/hrtimer_types.h \
   /home/thomas/Workarea/linux-rpi/include/linux/timerqueue_types.h \
-  /home/thomas/Workarea/linux-rpi/include/linux/rbtree_types.h \
   /home/thomas/Workarea/linux-rpi/include/linux/timer_types.h \
   /home/thomas/Workarea/linux-rpi/include/linux/seccomp_types.h \
     $(wildcard include/config/SECCOMP) \
@@ -623,7 +626,6 @@ deps_mcp3008_adc.o := \
   /home/thomas/Workarea/linux-rpi/include/asm-generic/qspinlock.h \
   /home/thomas/Workarea/linux-rpi-build-minimal/arch/arm64/include/generated/asm/qrwlock.h \
   /home/thomas/Workarea/linux-rpi/include/asm-generic/qrwlock.h \
-  /home/thomas/Workarea/linux-rpi/include/linux/rwlock.h \
   /home/thomas/Workarea/linux-rpi/include/linux/spinlock_api_smp.h \
     $(wildcard include/config/INLINE_SPIN_LOCK) \
     $(wildcard include/config/INLINE_SPIN_LOCK_BH) \
@@ -636,25 +638,8 @@ deps_mcp3008_adc.o := \
     $(wildcard include/config/INLINE_SPIN_UNLOCK_IRQ) \
     $(wildcard include/config/INLINE_SPIN_UNLOCK_IRQRESTORE) \
     $(wildcard include/config/GENERIC_LOCKBREAK) \
-  /home/thomas/Workarea/linux-rpi/include/linux/rwlock_api_smp.h \
-    $(wildcard include/config/INLINE_READ_LOCK) \
-    $(wildcard include/config/INLINE_WRITE_LOCK) \
-    $(wildcard include/config/INLINE_READ_LOCK_BH) \
-    $(wildcard include/config/INLINE_WRITE_LOCK_BH) \
-    $(wildcard include/config/INLINE_READ_LOCK_IRQ) \
-    $(wildcard include/config/INLINE_WRITE_LOCK_IRQ) \
-    $(wildcard include/config/INLINE_READ_LOCK_IRQSAVE) \
-    $(wildcard include/config/INLINE_WRITE_LOCK_IRQSAVE) \
-    $(wildcard include/config/INLINE_READ_TRYLOCK) \
-    $(wildcard include/config/INLINE_WRITE_TRYLOCK) \
-    $(wildcard include/config/INLINE_READ_UNLOCK) \
-    $(wildcard include/config/INLINE_WRITE_UNLOCK) \
-    $(wildcard include/config/INLINE_READ_UNLOCK_BH) \
-    $(wildcard include/config/INLINE_WRITE_UNLOCK_BH) \
-    $(wildcard include/config/INLINE_READ_UNLOCK_IRQ) \
-    $(wildcard include/config/INLINE_WRITE_UNLOCK_IRQ) \
-    $(wildcard include/config/INLINE_READ_UNLOCK_IRQRESTORE) \
-    $(wildcard include/config/INLINE_WRITE_UNLOCK_IRQRESTORE) \
+  /home/thomas/Workarea/linux-rpi/include/linux/spinlock_rt.h \
+  /home/thomas/Workarea/linux-rpi/include/linux/rwlock_rt.h \
   /home/thomas/Workarea/linux-rpi/include/linux/syscall_user_dispatch_types.h \
   /home/thomas/Workarea/linux-rpi/include/linux/mm_types_task.h \
     $(wildcard include/config/ARCH_WANT_BATCHED_UNMAP_TLB_FLUSH) \

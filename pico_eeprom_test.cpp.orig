@@ -3,9 +3,13 @@
 #include <fcntl.h>
 #include <unistd.h>
 
+#define TEST_SIZE (10)
 int main()
 {
-    uint8_t edata;
+    uint8_t wdata[TEST_SIZE];
+    uint8_t rdata[TEST_SIZE];
+
+    
 
     int fd = open("/dev/pico_eeprom", O_RDONLY);
     if(fd == -1)
@@ -14,16 +18,20 @@ int main()
         return 0;
     }
 
-    for(int i=0;i< 100;i++)
-          write(fd, &i, 1);
+    for(int i=0; i< TEST_SIZE; i++)
+         wdata[i] = i;
+
+        write(fd, wdata, TEST_SIZE);
 
 
-    for(int i=0;i< 100;i++)
-{
-          read(fd, &edata, 1);
-    printf("read offset : %d, data : %d\n", i,edata);
-}
-        
+        read(fd, rdata, TEST_SIZE);
+
+
+    for(int i=0; i< TEST_SIZE; i++)
+    {
+        printf("read offset : %d, data : %d\n", i,rdata[i]);
+    }
+
     close(fd);
     return 0;
 }

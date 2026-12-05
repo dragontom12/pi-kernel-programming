@@ -1,1 +1,1 @@
-savedcmd_modules.order := {   echo ecpri_rcv.o; :; } > modules.order
+savedcmd_modules.order := {   echo pico_eeprom.o; :; } > modules.order

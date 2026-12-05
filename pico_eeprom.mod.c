@@ -24,15 +24,17 @@ __used __section("__versions") = {
 	{ 0x92997ed8, "_printk" },
 	{ 0xba9a0957, "i2c_del_driver" },
 	{ 0xb8342c83, "__kmalloc_noprof" },
+	{ 0x8aadf82a, "i2c_smbus_read_byte_data" },
+	{ 0xf43166d2, "_dev_info" },
+	{ 0x037a0cba, "kfree" },
+	{ 0x6cbbfc54, "__arch_copy_to_user" },
 	{ 0x12a4e128, "__arch_copy_from_user" },
 	{ 0x0cbb5d49, "i2c_smbus_write_byte_data" },
 	{ 0xdcb764ad, "memset" },
-	{ 0x037a0cba, "kfree" },
-	{ 0xf43166d2, "_dev_info" },
 	{ 0x57e3225c, "module_layout" },
 };
 
 MODULE_INFO(depends, "");
 
 
-MODULE_INFO(srcversion, "12158CC73A3DB4618480588");
+MODULE_INFO(srcversion, "D6ABCCACA277488AACEF299");

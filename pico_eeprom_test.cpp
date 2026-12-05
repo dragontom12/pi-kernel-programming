@@ -6,9 +6,12 @@
 #define TEST_SIZE (10)
 int main()
 {
-    uint8_t edata;
+    uint8_t wdata[TEST_SIZE];
+    uint8_t rdata[TEST_SIZE];
 
-    int fd = open("/dev/pico_eeprom", O_RDONLY);
+
+
+    int fd = open("/dev/pico_eeprom", O_RDWR);
     if(fd == -1)
     {
         printf("open /dev/pico_eeprom failec\n");
@@ -16,13 +19,14 @@ int main()
     }
 
     for(int i=0; i< TEST_SIZE; i++)
-        write(fd, &i, 1);
+        wdata[i] = i;
 
+    write(fd, wdata, TEST_SIZE);
 
+    read(fd, rdata, TEST_SIZE);
     for(int i=0; i< TEST_SIZE; i++)
     {
-        read(fd, &edata, 1);
-        printf("read offset : %d, data : %d\n", i,edata);
+        printf("read offset : %d, data : %d\n", i,rdata[i]);
     }
 
     close(fd);
