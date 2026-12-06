@@ -1,1 +1,1 @@
-savedcmd_Module.symvers :=  /home/thomas/Workarea/linux-rpi-build-minimal/scripts/mod/modpost -M -m -b  -a      -o Module.symvers -n -T modules.order -i /home/thomas/Workarea/linux-rpi-build-minimal/Module.symvers -e 
+savedcmd_/home/thomas/Workarea/pi-kernel-programming/Module.symvers :=  scripts/mod/modpost -M -m -a      -o /home/thomas/Workarea/pi-kernel-programming/Module.symvers -n -T /home/thomas/Workarea/pi-kernel-programming/modules.order -i Module.symvers -e 
