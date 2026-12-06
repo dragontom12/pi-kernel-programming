@@ -49,18 +49,19 @@ static int eeprom_hw_write(struct i2c_client *client, u16 offset, u8 *buf, u16 l
     return len;
 }
 
-static ssize_t eeprom_write(struct file *fp, char __user *buf, size_t count, loff_t *ppos)
+static ssize_t eeprom_write(struct file *fp, const char __user *buf, size_t count, loff_t *ppos)
 {
     char *tmp_buf = kmalloc(count, GFP_KERNEL);
-    if(copy_from_user(tmp_buf, buf, count)) 
-{
-kfree(tmp_buf)
-return -EFAULT;
-}
+    if(copy_from_user(tmp_buf, buf, count))
+    {
+        kfree(tmp_buf);
+        return -EFAULT;
+    }
 
     int ret = eeprom_hw_write(eeprom_client, *ppos, tmp_buf, count);
 
-kfree(tmp_buf);
+*ppos += count;
+    kfree(tmp_buf);
     return ret;
 }
 static ssize_t eeprom_read(struct file *fp, char __user *buf, size_t count, loff_t *ppos)
@@ -71,6 +72,7 @@ static ssize_t eeprom_read(struct file *fp, char __user *buf, size_t count, loff
     if(ret < 0 ) return ret;
     if(copy_to_user(buf, tmp_buf, count))
         return -EFAULT;
+*ppos += count;
 
     kfree(tmp_buf);
     return ret;
@@ -88,7 +90,7 @@ static const struct file_operations eeprom_fops = {
     .owner = THIS_MODULE,
     .open = eeprom_open,
     .read = eeprom_read,
-    .read = eeprom_write,
+    .write = eeprom_write,
     .release = eeprom_release
 };
 

@@ -20,6 +20,7 @@ static const struct modversion_info ____versions[]
 __used __section("__versions") = {
 	{ 0xb0c3824c, "i2c_register_driver" },
 	{ 0x4c3d7103, "misc_deregister" },
+	{ 0xb68bd2c7, "fixed_size_llseek" },
 	{ 0x923a8dcb, "misc_register" },
 	{ 0x92997ed8, "_printk" },
 	{ 0xba9a0957, "i2c_del_driver" },
@@ -37,4 +38,4 @@ __used __section("__versions") = {
 MODULE_INFO(depends, "");
 
 
-MODULE_INFO(srcversion, "D6ABCCACA277488AACEF299");
+MODULE_INFO(srcversion, "9877D5227C5DAE892AC25E4");

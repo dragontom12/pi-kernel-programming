@@ -21,10 +21,19 @@ int main()
     for(int i=0; i< TEST_SIZE; i++)
         wdata[i] = i;
 
-    write(fd, wdata, TEST_SIZE);
+    write(fd, wdata, TEST_SIZE/2);
 
-    read(fd, rdata, TEST_SIZE);
-    for(int i=0; i< TEST_SIZE; i++)
+    write(fd, wdata+(TEST_SIZE/2), TEST_SIZE/2);
+
+    lseek(fd, 0 , SEEK_SET);
+    read(fd, rdata, TEST_SIZE/2);
+    for(int i=0; i< TEST_SIZE/2; i++)
+    {
+        printf("read offset : %d, data : %d\n", i,rdata[i]);
+    }
+
+    read(fd, rdata, TEST_SIZE/2);
+    for(int i=0; i< TEST_SIZE/2; i++)
     {
         printf("read offset : %d, data : %d\n", i,rdata[i]);
     }

@@ -60,6 +60,7 @@ static ssize_t eeprom_write(struct file *fp, const char __user *buf, size_t coun
 
     int ret = eeprom_hw_write(eeprom_client, *ppos, tmp_buf, count);
 
+    *ppos += count;
     kfree(tmp_buf);
     return ret;
 }
@@ -71,12 +72,17 @@ static ssize_t eeprom_read(struct file *fp, char __user *buf, size_t count, loff
     if(ret < 0 ) return ret;
     if(copy_to_user(buf, tmp_buf, count))
         return -EFAULT;
+    *ppos += count;
 
     kfree(tmp_buf);
     return ret;
 }
 
-
+#define EEPROM_SIZE (256)
+static loff_t eeprom_llseek(struct file *fp, loff_t offset, int whence)
+{
+    return fixed_size_llseek(fp, offset, whence, EEPROM_SIZE);
+}
 
 static const struct of_device_id eeprom_of_match[] = {
     {.compatible = {"me,pico_eeorm"}},
@@ -89,6 +95,7 @@ static const struct file_operations eeprom_fops = {
     .open = eeprom_open,
     .read = eeprom_read,
     .write = eeprom_write,
+   .llseek  = eeprom_llseek,
     .release = eeprom_release
 };
 
