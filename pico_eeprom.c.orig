@@ -19,7 +19,7 @@ static int eeprom_release(struct inode *inode, struct file *file)
 
 static int eeprom_hw_read(struct i2c_client *client, u16 offset, u8 *buf, u16 len)
 {
-
+#ifdef SINGLE_BYTE_OP
     for(int i=0; i < len; i++)
     {
         int ret = i2c_smbus_read_byte_data(client, offset+i);
@@ -31,12 +31,39 @@ static int eeprom_hw_read(struct i2c_client *client, u16 offset, u8 *buf, u16 le
 
     }
     return len;
+#else
+    u8 reg = (u8)offset;
+    struct i2c_msg[]= {
+        {
+            .addr = client->addr,
+            .flags = 0,
+            .len = 1,
+            .buf = &reg
+        },
+        {
+            .addr = client->addr,
+            .flags = I2C_M_RD,
+            .len = len,
+            .buf = buf
+        }
+    };
+
+    int ret = i2c_transfer(client, msg, 2);
+
+    if(ret < 0) return ret;
+
+    if(ret != 2) return -EIO;
+
+    return ret;
+
+#endif
 }
 
 
 static int eeprom_hw_write(struct i2c_client *client, u16 offset, u8 *buf, u16 len)
 {
 
+#ifdef SINGLE_BYTE_OP
     for(int i=0; i < len; i++)
     {
         int ret = i2c_smbus_write_byte_data(client, offset+i, buf[i]);
@@ -47,6 +74,35 @@ static int eeprom_hw_write(struct i2c_client *client, u16 offset, u8 *buf, u16 l
 
     }
     return len;
+
+#else
+
+    u8 reg = (u8)offset;
+
+    struct i2c_msg[] = {
+        {
+            .addr = client->addr,
+            .flags = 0,
+            .len = 1,
+            .buf = reg
+        },
+        {
+            .addr = client->addr,
+            .flags = I2C_M_WR,
+            .len = len,
+            .buf = reg
+        }
+};
+
+int ret = i2c_transfer(client, msg, 2);
+
+if(ret < 0) return ret;
+
+if(ret != 2 ) return -EIO;
+
+return ret;
+
+#endif
 }
 
 static ssize_t eeprom_write(struct file *fp, const char __user *buf, size_t count, loff_t *ppos)
@@ -60,7 +116,7 @@ static ssize_t eeprom_write(struct file *fp, const char __user *buf, size_t coun
 
     int ret = eeprom_hw_write(eeprom_client, *ppos, tmp_buf, count);
 
-*ppos += count;
+    *ppos += count;
     kfree(tmp_buf);
     return ret;
 }
@@ -72,13 +128,17 @@ static ssize_t eeprom_read(struct file *fp, char __user *buf, size_t count, loff
     if(ret < 0 ) return ret;
     if(copy_to_user(buf, tmp_buf, count))
         return -EFAULT;
-*ppos += count;
+    *ppos += count;
 
     kfree(tmp_buf);
     return ret;
 }
 
-
+#define EEPROM_SIZE (256)
+static loff_t eeprom_llseek(struct file *fp, loff_t offset, int whence)
+{
+    return fixed_size_llseek(fp, offset, whence, EEPROM_SIZE);
+}
 
 static const struct of_device_id eeprom_of_match[] = {
     {.compatible = {"me,pico_eeorm"}},
@@ -91,6 +151,7 @@ static const struct file_operations eeprom_fops = {
     .open = eeprom_open,
     .read = eeprom_read,
     .write = eeprom_write,
+    .llseek  = eeprom_llseek,
     .release = eeprom_release
 };
 

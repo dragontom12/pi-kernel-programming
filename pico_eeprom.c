@@ -19,7 +19,7 @@ static int eeprom_release(struct inode *inode, struct file *file)
 
 static int eeprom_hw_read(struct i2c_client *client, u16 offset, u8 *buf, u16 len)
 {
-
+#ifdef SINGLE_BYTE_OP
     for(int i=0; i < len; i++)
     {
         int ret = i2c_smbus_read_byte_data(client, offset+i);
@@ -31,12 +31,39 @@ static int eeprom_hw_read(struct i2c_client *client, u16 offset, u8 *buf, u16 le
 
     }
     return len;
+#else
+    u8 reg = (u8)offset;
+    struct i2c_msg msg[]= {
+        {
+            .addr = client->addr,
+            .flags = 0,
+            .len = 1,
+            .buf = &reg
+        },
+        {
+            .addr = client->addr,
+            .flags = I2C_M_RD,
+            .len = len,
+            .buf = buf
+        }
+    };
+
+    int ret = i2c_transfer(client->adapter, msg, 2);
+
+    if(ret < 0) return ret;
+
+    if(ret != 2) return -EIO;
+
+    return len;
+
+#endif
 }
 
 
 static int eeprom_hw_write(struct i2c_client *client, u16 offset, u8 *buf, u16 len)
 {
 
+#ifdef SINGLE_BYTE_OP
     for(int i=0; i < len; i++)
     {
         int ret = i2c_smbus_write_byte_data(client, offset+i, buf[i]);
@@ -47,6 +74,35 @@ static int eeprom_hw_write(struct i2c_client *client, u16 offset, u8 *buf, u16 l
 
     }
     return len;
+
+#else
+
+    u8 *tx_buf = kmalloc(len+1, GFP_KERNEL);
+    if(NULL == tx_buf) return -ENOMEM;
+
+    tx_buf[0] = offset;
+
+    memcpy(tx_buf+1, buf, len);
+
+    struct i2c_msg msg[] = {
+        {
+            .addr = client->addr,
+            .flags = 0,
+            .len = len+1,
+            .buf = tx_buf 
+        }
+    };
+
+
+    int ret = i2c_transfer(client->adapter, msg, 1);
+
+    if(ret < 0) return ret;
+
+    if(ret != 1 ) return -EIO;
+
+    return len;
+
+#endif
 }
 
 static ssize_t eeprom_write(struct file *fp, const char __user *buf, size_t count, loff_t *ppos)
@@ -95,7 +151,7 @@ static const struct file_operations eeprom_fops = {
     .open = eeprom_open,
     .read = eeprom_read,
     .write = eeprom_write,
-   .llseek  = eeprom_llseek,
+    .llseek  = eeprom_llseek,
     .release = eeprom_release
 };
 

@@ -3,7 +3,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#define TEST_SIZE (10)
+#define TEST_SIZE (100)
 int main()
 {
     uint8_t wdata[TEST_SIZE];
