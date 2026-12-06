@@ -1,1 +1,1 @@
-savedcmd_modules.order := {   echo pico_eeprom.o; :; } > modules.order
+savedcmd_modules.order := {   echo pcie_info.o; :; } > modules.order
