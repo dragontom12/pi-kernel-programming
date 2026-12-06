@@ -96,6 +96,8 @@ static int eeprom_hw_write(struct i2c_client *client, u16 offset, u8 *buf, u16 l
 
     int ret = i2c_transfer(client->adapter, msg, 1);
 
+    kfree(tx_buf);
+
     if(ret < 0) return ret;
 
     if(ret != 1 ) return -EIO;
