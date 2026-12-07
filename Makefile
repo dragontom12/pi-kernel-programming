@@ -7,20 +7,28 @@ obj-m := pcie_info.o
 
 YOCTO := $(HOME)/Workarea/yocto-pi5
 
-KERNEL_SRC := $(YOCTO)/linux-rpi-custom
+KERNEL_SRC ?= $(YOCTO)/linux-rpi-custom
 
-KERNEL_BUILD := $(YOCTO)/build/tmp/work/raspberrypi5-poky-linux/linux-raspberrypi/6.6.63+git/linux-raspberrypi5-standard-build
+KERNEL_BUILD ?= $(YOCTO)/build/tmp/work/raspberrypi5-poky-linux/linux-raspberrypi/6.6.63+git/linux-raspberrypi-6.6.63+git
 
-ARCH := arm64
-CROSS_COMPILE := aarch64-poky-linux-
+O ?= $(KERNEL_BUILD)
+
+ARCH ?= arm64
+CROSS_COMPILE ?= aarch64-poky-linux-
 
 all:
-	$(MAKE) -C $(KERNEL_SRC) O=$(KERNEL_BUILD) \
+	$(MAKE) -C $(KERNEL_SRC) O=$(O) \
 	ARCH=$(ARCH) CROSS_COMPILE=$(CROSS_COMPILE) \
 	M=$(CURDIR) modules
 
+modules_install:
+	$(MAKE) -C $(KERNEL_SRC) O=$(O) \
+	ARCH=$(ARCH) CROSS_COMPILE=$(CROSS_COMPILE) \
+	M=$(CURDIR) modules_install
+
 clean:
-	$(MAKE) -C $(KERNEL_SRC) O=$(KERNEL_BUILD) \
+	$(MAKE) -C $(KERNEL_SRC) O=$(O) \
 	ARCH=$(ARCH) CROSS_COMPILE=$(CROSS_COMPILE) \
 	M=$(CURDIR) clean
+
 
