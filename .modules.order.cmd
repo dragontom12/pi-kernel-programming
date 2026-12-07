@@ -1,1 +1,0 @@
-savedcmd_/home/thomas/Workarea/pi-kernel-programming/modules.order := {   echo /home/thomas/Workarea/pi-kernel-programming/pcie_info.o; :; } > /home/thomas/Workarea/pi-kernel-programming/modules.order
